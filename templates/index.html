@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swaas - Find Cheaper Medicine Alternatives</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary mb-3">
+                <i class="fas fa-pills me-3"></i>Swaas
+            </h1>
+            <p class="lead text-muted">Find cheaper alternatives to your prescribed medicines</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'info-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <!-- Tab Navigation -->
+                        <ul class="nav nav-tabs mb-4" id="searchTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#text-search" type="button" role="tab">
+                                    <i class="fas fa-keyboard me-2"></i>Search by Medicine Name
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="image-tab" data-bs-toggle="tab" data-bs-target="#image-search" type="button" role="tab">
+                                    <i class="fas fa-camera me-2"></i>Upload Prescription
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content" id="searchTabsContent">
+                            <!-- Text Search Tab -->
+                            <div class="tab-pane fade show active" id="text-search" role="tabpanel">
+                                <form method="POST" action="{{ url_for('search_text') }}" class="mb-4">
+                                    <div class="mb-4">
+                                        <label for="medicine_name" class="form-label fw-semibold">
+                                            <i class="fas fa-capsules me-2"></i>Medicine Name
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control form-control-lg" 
+                                               id="medicine_name" 
+                                               name="medicine_name" 
+                                               placeholder="Enter medicine name (e.g., Paracetamol, Aspirin)"
+                                               required
+                                               minlength="2"
+                                               autocomplete="off">
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Enter the brand name or generic name of the medicine
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                        <i class="fas fa-search me-2"></i>Find Alternatives
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Image Upload Tab -->
+                            <div class="tab-pane fade" id="image-search" role="tabpanel">
+                                <form method="POST" action="{{ url_for('search_image') }}" enctype="multipart/form-data" class="mb-4">
+                                    <div class="mb-4">
+                                        <label for="prescription_image" class="form-label fw-semibold">
+                                            <i class="fas fa-file-medical me-2"></i>Prescription Image
+                                        </label>
+                                        <input type="file" 
+                                               class="form-control form-control-lg" 
+                                               id="prescription_image" 
+                                               name="prescription_image" 
+                                               accept="image/*"
+                                               required>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Upload a clear image of your prescription (PNG, JPG, JPEG, GIF, BMP, WEBP)
+                                        </div>
+                                    </div>
+
+                                    <!-- Image Preview -->
+                                    <div id="imagePreview" class="mb-4" style="display: none;">
+                                        <div class="text-center p-3 border rounded">
+                                            <img id="previewImg" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="uploadBtn">
+                                        <i class="fas fa-upload me-2"></i>Upload & Analyze Prescription
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="mt-5 p-4 bg-dark rounded">
+                            <h5 class="mb-3">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>How it works
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-primary">
+                                            <i class="fas fa-keyboard me-2"></i>Text Search
+                                        </h6>
+                                        <p class="small mb-0">Enter the medicine name and we'll find cheaper alternatives available on Tata 1mg.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-primary">
+                                            <i class="fas fa-camera me-2"></i>Prescription Upload
+                                        </h6>
+                                        <p class="small mb-0">Upload a photo of your prescription and our AI will extract medicine names automatically.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
